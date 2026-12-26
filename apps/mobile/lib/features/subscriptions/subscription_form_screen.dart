@@ -20,21 +20,21 @@ class SubscriptionFormScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final title = id == null ? 'Add subscription' : 'Edit subscription';
-    return SubscriptionsLoader(
+    final id = this.id;
+    if (id == null) {
+      const title = 'Add subscription';
+      return SubscriptionsLoader(
+        title: title,
+        builder: (context, data) =>
+            _SubscriptionForm(title: title, data: data, existing: null),
+      );
+    }
+    const title = 'Edit subscription';
+    return SubscriptionLoader(
+      id: id,
       title: title,
-      builder: (context, data) {
-        final existing = data.subscriptions
-            .where((subscription) => subscription.id == id)
-            .firstOrNull;
-        if (id != null && existing == null) {
-          return Scaffold(
-            appBar: AppBar(title: Text(title)),
-            body: const Center(child: Text('Subscription not found')),
-          );
-        }
-        return _SubscriptionForm(title: title, data: data, existing: existing);
-      },
+      builder: (data, subscription) =>
+          _SubscriptionForm(title: title, data: data, existing: subscription),
     );
   }
 }
@@ -121,6 +121,7 @@ class _SubscriptionFormState extends ConsumerState<_SubscriptionForm> {
               paymentMethod: _paymentMethod!,
               reminderDays: int.parse(_reminderDays.text.trim()),
               notes: notes.isEmpty ? null : notes,
+              status: widget.existing?.status ?? SubscriptionStatus.active,
             ),
           );
       if (mounted) context.pop();

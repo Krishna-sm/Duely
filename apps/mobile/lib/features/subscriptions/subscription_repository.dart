@@ -10,6 +10,8 @@ abstract interface class SubscriptionRepository {
   Future<SubscriptionsData> load();
 
   Future<void> save(Subscription subscription);
+
+  Future<void> setStatus(String id, SubscriptionStatus status);
 }
 
 enum SubscriptionFailure implements Exception {

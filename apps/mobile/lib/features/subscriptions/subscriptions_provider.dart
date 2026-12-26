@@ -28,7 +28,20 @@ class SubscriptionsNotifier extends AsyncNotifier<SubscriptionsData> {
 
   Future<void> save(Subscription subscription) async {
     await ref.read(subscriptionRepositoryProvider).save(subscription);
-    if (!ref.mounted) return;
+    if (ref.mounted) _replace(subscription);
+  }
+
+  Future<void> setStatus(
+    Subscription subscription,
+    SubscriptionStatus status,
+  ) async {
+    await ref
+        .read(subscriptionRepositoryProvider)
+        .setStatus(subscription.id, status);
+    if (ref.mounted) _replace(subscription.withStatus(status));
+  }
+
+  void _replace(Subscription subscription) {
     final data = state.requireValue;
     state = AsyncData(
       _withSubscriptions(data, [
