@@ -176,7 +176,7 @@ class _SubscriptionDetailsState extends ConsumerState<_SubscriptionDetails> {
   }
 
   List<Widget> _buildActions(SubscriptionStatus status) {
-    Widget change(String label, SubscriptionStatus next) => FilledButton.tonal(
+    Widget change(String label, SubscriptionStatus next) => FilledButton(
       onPressed: _saving ? null : () => _setStatus(next),
       child: Text(label),
     );
