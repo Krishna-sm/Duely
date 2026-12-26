@@ -26,16 +26,27 @@ elif grep -Eq '^SUPABASE_URL="?http://(127\.0\.0\.1|localhost)[:/]' "$env_file";
 fi
 
 if ! xcrun simctl list devices booted | grep -q Booted; then
-  open -a Simulator
-  tries=0
-  until xcrun simctl list devices booted | grep -q Booted; do
-    tries=$((tries + 1))
-    if [ "$tries" -ge 60 ]; then
-      echo "No simulator started. Open one in Simulator, then run ./run.sh again." >&2
-      exit 1
-    fi
-    sleep 1
-  done
+  # The newest iOS is listed last. Take its first iPhone.
+  simulator=$(xcrun simctl list devices available | awk '
+    /^-- / { found = 0 }
+    /^ +iPhone / && !found && match($0, /[0-9A-F]+-[0-9A-F]+-[0-9A-F]+-[0-9A-F]+-[0-9A-F]+/) {
+      id = substr($0, RSTART, RLENGTH); found = 1
+    }
+    END { print id }')
+  if [ -z "$simulator" ]; then
+    echo "No iPhone simulator found. Add one in Xcode, then run ./run.sh again." >&2
+    exit 1
+  fi
+  echo "Starting an iPhone simulator."
+  xcrun simctl bootstatus "$simulator" -b >/dev/null
+
+  # Xcode 27 replaced Simulator with Device Hub.
+  xcode=$(xcode-select -p)
+  if [ -d "$xcode/../Applications/DeviceHub.app" ]; then
+    open "$xcode/../Applications/DeviceHub.app"
+  else
+    open "$xcode/Applications/Simulator.app"
+  fi
 fi
 
 cd apps/mobile
