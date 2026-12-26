@@ -1,4 +1,4 @@
-# autopay_manager
+# Duely
 
 A new Flutter project.
 

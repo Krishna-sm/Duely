@@ -1,4 +1,4 @@
-# AutoPay Manager: Product Spec
+# Duely: Product Spec
 
 > Know what you're paying, when you're paying, and where your money goes.
 
