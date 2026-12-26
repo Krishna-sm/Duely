@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/widgets/error_message.dart';
+import '../../core/widgets/submit_button.dart';
 import 'auth_repository.dart';
 
 class AuthForm extends StatefulWidget {
@@ -159,37 +161,11 @@ class _AuthFormState extends State<AuthForm> {
                       ),
                       ?widget.extraField,
                       if (_failure case final failure?)
-                        Semantics(
-                          liveRegion: true,
-                          child: Row(
-                            spacing: 8,
-                            children: [
-                              Icon(
-                                Icons.error_outline,
-                                color: theme.colorScheme.error,
-                              ),
-                              Expanded(
-                                child: Text(
-                                  failure.message,
-                                  style: TextStyle(
-                                    color: theme.colorScheme.error,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      FilledButton(
-                        onPressed: _submitting ? null : _submit,
-                        child: _submitting
-                            ? SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  semanticsLabel: widget.submitLabel,
-                                ),
-                              )
-                            : Text(widget.submitLabel),
+                        ErrorMessage(failure.message),
+                      SubmitButton(
+                        label: widget.submitLabel,
+                        submitting: _submitting,
+                        onPressed: _submit,
                       ),
                       TextButton(
                         onPressed: _submitting ? null : widget.onSwitch,
