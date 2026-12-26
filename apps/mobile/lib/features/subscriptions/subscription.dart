@@ -20,6 +20,8 @@ enum PaymentMethod {
   final String label;
 }
 
+enum SubscriptionStatus { active, paused, archived }
+
 class SubscriptionCategory {
   const SubscriptionCategory({
     required this.id,
@@ -47,6 +49,7 @@ class Subscription {
     required this.paymentMethod,
     required this.reminderDays,
     required this.notes,
+    required this.status,
   });
 
   final String id;
@@ -60,8 +63,24 @@ class Subscription {
   final PaymentMethod paymentMethod;
   final int reminderDays;
   final String? notes;
+  final SubscriptionStatus status;
 
   String get cycle => intervalCount == 1
       ? 'Every ${intervalUnit.name}'
       : 'Every $intervalCount ${intervalUnit.label(intervalCount)}';
+
+  Subscription withStatus(SubscriptionStatus status) => Subscription(
+    id: id,
+    name: name,
+    amount: amount,
+    intervalCount: intervalCount,
+    intervalUnit: intervalUnit,
+    firstPaymentDate: firstPaymentDate,
+    endDate: endDate,
+    categoryId: categoryId,
+    paymentMethod: paymentMethod,
+    reminderDays: reminderDays,
+    notes: notes,
+    status: status,
+  );
 }

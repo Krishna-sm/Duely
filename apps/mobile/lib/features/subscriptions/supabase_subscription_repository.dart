@@ -19,7 +19,7 @@ class SupabaseSubscriptionRepository implements SubscriptionRepository {
   static const _columns =
       'id, name, amount::text, interval_count, interval_unit, '
       'first_payment_date, end_date, category_id, payment_method, '
-      'reminder_days, notes';
+      'reminder_days, notes, status';
 
   final SupabaseClient _client;
   final String Function() _readUserId;
@@ -72,6 +72,18 @@ class SupabaseSubscriptionRepository implements SubscriptionRepository {
         })
         .retry(enabled: false, requestTimeout: _requestTimeout),
   );
+
+  @override
+  Future<void> setStatus(String id, SubscriptionStatus status) =>
+      _translateFailures(
+        () => _client
+            .from('subscriptions')
+            .update({'status': status.name})
+            .eq('id', id)
+            .select('id')
+            .single()
+            .retry(enabled: false, requestTimeout: _requestTimeout),
+      );
 }
 
 String _dateText(DateTime date) => date.toIso8601String().substring(0, 10);
@@ -99,6 +111,7 @@ Subscription _subscriptionFrom(Map<String, dynamic> row) => Subscription(
   paymentMethod: PaymentMethod.values.byName(row['payment_method'] as String),
   reminderDays: row['reminder_days'] as int,
   notes: row['notes'] as String?,
+  status: SubscriptionStatus.values.byName(row['status'] as String),
 );
 
 Future<T> _translateFailures<T>(Future<T> Function() request) async {

@@ -14,6 +14,7 @@ final netflix = Subscription(
   paymentMethod: PaymentMethod.upi,
   reminderDays: 3,
   notes: 'Family plan',
+  status: SubscriptionStatus.active,
 );
 
 class FakeSubscriptionRepository implements SubscriptionRepository {
@@ -22,6 +23,7 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
 
   Map<String, Subscription> stored;
   final saves = <Subscription>[];
+  final statusChanges = <(String, SubscriptionStatus)>[];
   Future<void> Function() respond = () async {};
 
   @override
@@ -52,5 +54,12 @@ class FakeSubscriptionRepository implements SubscriptionRepository {
     saves.add(subscription);
     await respond();
     stored[subscription.id] = subscription;
+  }
+
+  @override
+  Future<void> setStatus(String id, SubscriptionStatus status) async {
+    statusChanges.add((id, status));
+    await respond();
+    stored[id] = stored[id]!.withStatus(status);
   }
 }

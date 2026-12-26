@@ -55,7 +55,7 @@ A Flutter app for iOS that tracks a person's recurring payments in one place: su
 
 "Repeats every" is a number plus day, week, month or year. That covers every cycle: quarterly is 3 months, half-yearly is 6 months.
 
-**Status:** active, paused, archived.
+**Status:** active, paused, archived. An archived subscription leaves the main list and can be restored, which makes it active again.
 
 Categories are a fixed list: Entertainment, Utilities, Software, Insurance, Housing, Loans, Health, Other.
 

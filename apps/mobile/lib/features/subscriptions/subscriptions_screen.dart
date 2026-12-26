@@ -3,20 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/app_routes.dart';
 import 'subscription.dart';
+import 'subscription_list.dart';
 import 'subscription_repository.dart';
 import 'subscriptions_loader.dart';
 
 const _title = 'Subscriptions';
-
-const _categoryIcons = {
-  'movie': Icons.movie,
-  'bolt': Icons.bolt,
-  'code': Icons.code,
-  'shield': Icons.shield,
-  'home': Icons.home,
-  'account_balance': Icons.account_balance,
-  'favorite': Icons.favorite,
-};
 
 class SubscriptionsScreen extends StatelessWidget {
   const SubscriptionsScreen({super.key});
@@ -27,83 +18,53 @@ class SubscriptionsScreen extends StatelessWidget {
 
   Widget _buildLoaded(BuildContext context, SubscriptionsData data) {
     void add() => context.go(AppRoutes.newSubscription);
-    if (data.subscriptions.isEmpty) {
-      return Scaffold(
-        appBar: AppBar(title: const Text(_title)),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 16,
-            children: [
-              const Text('No subscriptions yet'),
-              FilledButton(
-                onPressed: add,
-                child: const Text('Add subscription'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    final categories = {
-      for (final category in data.categories) category.id: category,
-    };
+    final current = [
+      for (final subscription in data.subscriptions)
+        if (subscription.status != SubscriptionStatus.archived) subscription,
+    ];
+    final hasArchived = current.length < data.subscriptions.length;
     return Scaffold(
       appBar: AppBar(
         title: const Text(_title),
         actions: [
-          IconButton(
-            tooltip: 'Add subscription',
-            icon: const Icon(Icons.add),
-            onPressed: add,
-          ),
-        ],
-      ),
-      body: ListView(
-        children: [
-          for (final subscription in data.subscriptions)
-            _SubscriptionTile(
-              subscription: subscription,
-              category: categories[subscription.categoryId]!,
-              currency: data.currency,
+          if (hasArchived)
+            IconButton(
+              tooltip: 'Archived subscriptions',
+              icon: const Icon(Icons.archive_outlined),
+              onPressed: () => context.go(AppRoutes.archivedSubscriptions),
+            ),
+          if (current.isNotEmpty)
+            IconButton(
+              tooltip: 'Add subscription',
+              icon: const Icon(Icons.add),
+              onPressed: add,
             ),
         ],
       ),
-    );
-  }
-}
-
-class _SubscriptionTile extends StatelessWidget {
-  const _SubscriptionTile({
-    required this.subscription,
-    required this.category,
-    required this.currency,
-  });
-
-  final Subscription subscription;
-  final SubscriptionCategory category;
-  final String currency;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Color(category.color);
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: color,
-        foregroundColor:
-            ThemeData.estimateBrightnessForColor(color) == Brightness.dark
-            ? Colors.white
-            : Colors.black,
-        child: Icon(_categoryIcons[category.icon] ?? Icons.category),
-      ),
-      title: Text(subscription.name),
-      subtitle: Text('${subscription.cycle} · ${category.name}'),
-      trailing: Text(
-        '$currency ${subscription.amount}',
-        style: Theme.of(context).textTheme.bodyLarge
-            ?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-      ),
-      onTap: () => context.go(AppRoutes.editSubscription(subscription.id)),
+      body: current.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: [
+                  Text(
+                    hasArchived
+                        ? 'All your subscriptions are archived'
+                        : 'No subscriptions yet',
+                  ),
+                  FilledButton(
+                    onPressed: add,
+                    child: const Text('Add subscription'),
+                  ),
+                ],
+              ),
+            )
+          : SubscriptionList(
+              data: data,
+              subscriptions: current,
+              onOpen: (subscription) =>
+                  context.go(AppRoutes.subscription(subscription.id)),
+            ),
     );
   }
 }

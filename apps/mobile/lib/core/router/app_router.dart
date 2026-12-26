@@ -8,6 +8,8 @@ import '../../features/auth/sign_up_screen.dart';
 import '../../features/calendar/calendar_screen.dart';
 import '../../features/dashboard/home_screen.dart';
 import '../../features/settings/settings_screen.dart';
+import '../../features/subscriptions/archived_subscriptions_screen.dart';
+import '../../features/subscriptions/subscription_details_screen.dart';
 import '../../features/subscriptions/subscription_form_screen.dart';
 import '../../features/subscriptions/subscriptions_screen.dart';
 import 'app_routes.dart';
@@ -67,10 +69,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                     builder: (context, state) => const SubscriptionFormScreen(),
                   ),
                   GoRoute(
-                    path: ':id/edit',
+                    path: 'archived',
                     parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) =>
-                        SubscriptionFormScreen(id: state.pathParameters['id']),
+                        const ArchivedSubscriptionsScreen(),
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => SubscriptionDetailsScreen(
+                      id: state.pathParameters['id']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: rootNavigatorKey,
+                        builder: (context, state) => SubscriptionFormScreen(
+                          id: state.pathParameters['id'],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

@@ -29,6 +29,13 @@ Future<void> _openList(
   await tester.pumpAndSettle();
 }
 
+Future<void> _openEditForm(WidgetTester tester) async {
+  await tester.tap(find.text('Netflix'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byTooltip('Edit subscription'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _choose(WidgetTester tester, String field, String option) async {
   await tester.ensureVisible(find.text(field));
   await tester.pumpAndSettle();
@@ -87,8 +94,7 @@ void main() {
   ) async {
     final repository = FakeSubscriptionRepository([netflix]);
     await _openList(tester, repository);
-    await tester.tap(find.text('Netflix'));
-    await tester.pumpAndSettle();
+    await _openEditForm(tester);
 
     for (final value in [
       'Netflix',
@@ -174,8 +180,7 @@ void main() {
   ) async {
     final repository = FakeSubscriptionRepository([netflix]);
     await _openList(tester, repository);
-    await tester.tap(find.text('Netflix'));
-    await tester.pumpAndSettle();
+    await _openEditForm(tester);
 
     await tester.tap(find.text('Jan 1, 2027'));
     await tester.pumpAndSettle();
@@ -210,8 +215,7 @@ void main() {
   ) async {
     final repository = FakeSubscriptionRepository([netflix]);
     await _openList(tester, repository);
-    await tester.tap(find.text('Netflix'));
-    await tester.pumpAndSettle();
+    await _openEditForm(tester);
     final response = Completer<void>();
     repository.respond = () => response.future;
 
@@ -230,8 +234,7 @@ void main() {
 
   testWidgets('Back asks before it drops changes', (tester) async {
     await _openList(tester, FakeSubscriptionRepository([netflix]));
-    await tester.tap(find.text('Netflix'));
-    await tester.pumpAndSettle();
+    await _openEditForm(tester);
     await tester.enterText(_name, 'Netflix 4K');
     await tester.pump();
 
@@ -251,8 +254,7 @@ void main() {
 
   testWidgets('Back leaves an unchanged form at once', (tester) async {
     await _openList(tester, FakeSubscriptionRepository([netflix]));
-    await tester.tap(find.text('Netflix'));
-    await tester.pumpAndSettle();
+    await _openEditForm(tester);
     await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
     expect(_form, findsNothing);

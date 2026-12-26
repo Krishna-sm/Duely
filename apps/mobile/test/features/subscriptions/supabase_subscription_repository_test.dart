@@ -83,6 +83,7 @@ void main() {
               'payment_method': 'bank',
               'reminder_days': 0,
               'notes': null,
+              'status': 'paused',
             },
           ]);
       }
@@ -99,6 +100,23 @@ void main() {
     expect(rent.endDate, isNull);
     expect(rent.paymentMethod, PaymentMethod.bank);
     expect(rent.notes, isNull);
+    expect(rent.status, SubscriptionStatus.paused);
+  });
+
+  test('changing the status updates only that field of that row', () async {
+    late Request sent;
+    final repository = _repository((request) async {
+      sent = request;
+      return _json(request, {'id': netflix.id});
+    });
+
+    await repository.setStatus(netflix.id, SubscriptionStatus.archived);
+
+    expect(sent.method, 'PATCH');
+    expect(sent.url.path, '/rest/v1/subscriptions');
+    expect(sent.url.queryParameters['id'], 'eq.${netflix.id}');
+    expect(sent.headers['Accept'], 'application/vnd.pgrst.object+json');
+    expect(jsonDecode(sent.body), {'status': 'archived'});
   });
 
   final failures = {
@@ -134,6 +152,10 @@ void main() {
       final repository = create();
       await expectLater(repository.load(), throwsA(failure));
       await expectLater(repository.save(netflix), throwsA(failure));
+      await expectLater(
+        repository.setStatus(netflix.id, SubscriptionStatus.paused),
+        throwsA(failure),
+      );
     });
   }
 }
