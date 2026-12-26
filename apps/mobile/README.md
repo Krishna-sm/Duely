@@ -46,9 +46,27 @@ Git ignores `.env`, but its values are built into the app, so anyone with the ap
 - **Allowed:** the Supabase URL and the publishable key. Row-level security protects the data.
 - **Never:** the secret or service role key, or the database password. The secret key bypasses row-level security.
 
+## Update the local database
+
+After pulling new migrations, run this from the repo root. It keeps your local data:
+
+```sh
+npx supabase migration up
+```
+
+To rebuild the database from nothing, run `npx supabase db reset`. This deletes your local data.
+
 ## Check your changes
+
+From `apps/mobile`:
 
 ```sh
 flutter analyze
 flutter test
+```
+
+From the repo root, with Supabase running:
+
+```sh
+npx supabase test db
 ```
