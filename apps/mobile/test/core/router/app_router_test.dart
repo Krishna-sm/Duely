@@ -6,6 +6,7 @@ import 'package:autopay_manager/features/auth/sign_up_screen.dart';
 import 'package:autopay_manager/features/calendar/calendar_screen.dart';
 import 'package:autopay_manager/features/dashboard/home_screen.dart';
 import 'package:autopay_manager/features/settings/settings_screen.dart';
+import 'package:autopay_manager/features/subscriptions/subscription_form_screen.dart';
 import 'package:autopay_manager/features/subscriptions/subscriptions_screen.dart';
 import 'package:autopay_manager/main.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,8 @@ import '../../support/pump_app.dart';
 const _protectedScreens = {
   AppRoutes.home: HomeScreen,
   AppRoutes.subscriptions: SubscriptionsScreen,
+  AppRoutes.newSubscription: SubscriptionFormScreen,
+  '/subscriptions/:id/edit': SubscriptionFormScreen,
   AppRoutes.calendar: CalendarScreen,
   AppRoutes.settings: SettingsScreen,
 };
