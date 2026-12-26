@@ -130,7 +130,7 @@ This is the core of the app. A PostgreSQL function creates any missing payments 
 
 ```text
 apps/mobile/lib/core/       config, router, theme
-apps/mobile/lib/features/   auth, subscriptions, calendar, dashboard, reminders
+apps/mobile/lib/features/   auth, subscriptions, calendar, dashboard, reminders, settings
 apps/mobile/test/
 supabase/                   migrations, tests, seed.sql, config.jsonc
 docs/
