@@ -1,6 +1,8 @@
-import 'package:autopay_manager/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/fake_auth_repository.dart';
+import '../../support/pump_app.dart';
 
 void main() {
   for (final brightness in Brightness.values) {
@@ -10,7 +12,7 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = brightness;
       addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-      await tester.pumpWidget(const MyApp());
+      await tester.pumpApp(FakeAuthRepository());
 
       final scheme = Theme.of(tester.element(find.byType(Scaffold)))
           .colorScheme;

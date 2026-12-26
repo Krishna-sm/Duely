@@ -20,6 +20,14 @@ select results_eq(
   'signing up creates a profile, with or without a name'
 );
 
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000c', 'c@example.com', '{"currency": "USD", "timezone": "America/New_York"}');
+select results_eq(
+  $$select currency, timezone from public.profiles where id = '00000000-0000-0000-0000-00000000000c'$$,
+  $$values ('USD', 'America/New_York')$$,
+  'signing up saves the chosen currency and timezone'
+);
+
 insert into public.subscriptions
   (id, user_id, category_id, name, amount, interval_count, interval_unit, first_payment_date, payment_method, reminder_days, updated_at)
 values
